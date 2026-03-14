@@ -1,0 +1,15 @@
+Acuratete: 0.9542857142857143
+
+              precision    recall  f1-score   support
+
+       Anger       0.94      0.94      0.94      1016
+        Fear       0.99      1.00      0.99       996
+         Joy       0.95      0.99      0.97       996
+     Neutral       0.94      0.88      0.91       987
+     Sadness       0.92      0.88      0.90      1050
+    Surprise       0.96      0.99      0.97       991
+       Trust       0.98      1.00      0.99       964
+
+    accuracy                           0.95      7000
+   macro avg       0.95      0.95      0.95      7000
+weighted avg       0.95      0.95      0.95      7000
