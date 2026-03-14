@@ -1,0 +1,215 @@
+<div class="py-5">
+  <div class="container">
+    <h1 class="display-5 fw-bold mb-5 text-center">Caută melodii pe Genius</h1>
+
+    <!-- Search Section -->
+    <!-- <div class="row justify-content-center mb-5">
+      <div class="col-md-8">
+        <div class="card shadow-sm border-0">
+          <div class="card-body p-4 search-wrapper">
+            <div class="input-group input-group-lg ">
+              <input
+                type="text"
+                class="form-control"
+                placeholder="Caută melodii, artiști sau versuri..."
+                [(ngModel)]="searchQuery"
+                (keypress)="onKeyPress($event)"
+                [disabled]="isLoading"
+              />
+              <button
+                class="btn btn-primary fas fa-search search-icon"
+                type="button"
+                (click)="search()"
+                [disabled]="isLoading"
+              >
+                <span *ngIf="!isLoading">Caută</span>
+                <span *ngIf="isLoading">
+                  <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                  Cautând...
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div> -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <div class="bg-light">
+        <div class="container py-5">
+            <div class="search-wrapper">
+                <div class="search-box">
+                    <input 
+                    type="text" 
+                    class="search-input form-control" 
+                    placeholder="Caută melodii, artiști sau versuri..."
+                    [(ngModel)]="searchQuery"
+                    (keypress)="onKeyPress($event)"
+                    [disabled]="isLoading">
+                    
+                    <i 
+                    class="btn fas fa-search search-icon" 
+                    (click)="search()"
+                    type="button"></i>
+
+                    <div class="suggestions">
+                        <div class="recent-searches">Recent Searches</div>
+                        <div class="suggestion-item" (click)="selectHistoryQuery('bug mafia'); search()">
+                            <i class="fas fa-history"></i>
+                            bug mafia
+                        </div>
+                        <div class="suggestion-item" (click)="selectHistoryQuery('desteapta-te romane'); search()">
+                            <i class="fas fa-history"></i>
+                            desteapta-te romane
+                        </div>
+                        <div class="suggestion-item" (click)="selectHistoryQuery('smiley acasa'); search()">
+                            <i class="fas fa-search"></i>
+                            smiley acasa
+                        </div>
+                        <div class="suggestion-item" (click)="selectHistoryQuery('aerozen miliarde'); search()">
+                            <i class="fas fa-fire"></i>
+                            aerozen miliarde
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Error Message -->
+    <div *ngIf="error" class="alert alert-warning alert-dismissible fade show" role="alert">
+       {{ error }}
+      <button type="button" class="btn-close" (click)="error = ''"></button>
+    </div>
+
+    <!-- Results Section -->
+    <div class="row g-4" *ngIf="searchResults.length > 0">
+      <div class="col-md-6 col-lg-4" *ngFor="let song of searchResults">
+        <div
+          class="card h-100 shadow-sm border-0 cursor-pointer song-card"
+          (click)="selectSong(song)"
+          [class.selected]="selectedSong?.id === song.id"
+        >
+          <img
+            [src]="song.song_art_image_url"
+            class="card-img-top"
+            [alt]="song.title"
+            style="height: 250px; object-fit: cover;"
+          />
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title text-truncate">{{ song.title }}</h5>
+            <p class="card-text text-muted text-truncate mb-3">
+              {{ song.primary_artist.name }}
+            </p>
+            <button
+              class="btn btn-sm btn-outline-primary mt-auto"
+              (click)="fetchLyrics(song)"
+              [disabled]="isLoadingLyrics"
+            >
+              <span *ngIf="!isLoadingLyrics">📖 View lyrics</span>
+              <span *ngIf="isLoadingLyrics">
+                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!isLoading && searchResults.length === 0 && !error" class="text-center py-5">
+      <div class="fs-1 mb-3">🎵</div>
+      <h3 class="text-muted">Încearcă o căutare</h3>
+      <p class="text-muted">Introdu un nume de melodie, artist sau cuvinte cheie pentru a găsi versurile</p>
+    </div>
+
+    <!-- Selected Song Detail -->
+    <div *ngIf="selectedSong" class="mt-5">
+      <div class="card shadow-sm border-0">
+        <div class="row g-0">
+          <div class="col-md-4">
+            <img
+              [src]="selectedSong.song_art_image_url"
+              class="img-fluid rounded-start"
+              [alt]="selectedSong.title"
+              style="height: 100%; object-fit: cover; min-height: 300px;"
+            />
+          </div>
+          <div class="col-md-8">
+            <div class="card-body">
+              <h2 class="card-title">{{ selectedSong.title }}</h2>
+              <p class="card-text text-muted fs-5 mb-4">
+                {{ selectedSong.primary_artist.name }}
+              </p>
+              <div class="mb-4">
+                <a
+                  [href]="selectedSong.url"
+                  target="_blank"
+                  class="btn btn-primary me-2"
+                >
+                  📖 View Full Lyrics
+                </a>
+                <button class="btn btn-secondary" (click)="clearSelection()">
+                  ✕ Close
+                </button>
+              </div>
+              <p class="text-muted">
+                Click "View Full Lyrics" to see the complete song lyrics on Genius.com
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lyrics Modal -->
+    <div class="modal fade" id="lyricsModal" tabindex="-1" [class.show]="showLyricsModal" [style.display]="showLyricsModal ? 'block' : 'none'">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <div>
+              <h5 class="modal-title">{{ currentLyricsSong?.title }}</h5>
+              <small class="text-muted">{{ currentLyricsSong?.primary_artist?.name }}</small>
+            </div>
+            <button type="button" class="btn-close" (click)="closeLyricsModal()"></button>
+          </div>
+          <div class="modal-body" style="max-height: 500px; overflow-y: auto;">
+            <div *ngIf="isLoadingLyrics" class="text-center py-5">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+              </div>
+              <p class="mt-3">Fetching lyrics...</p>
+            </div>
+            <div *ngIf="!isLoadingLyrics && lyricsError" class="alert alert-warning">
+              {{lyricsError}}
+            </div>
+            <div *ngIf="lyricsWarning" class="alert alert-warning">
+              {{lyricsWarning}}
+            </div>
+            <div *ngIf="!isLoadingLyrics && currentLyrics && !lyricsError && analyzedLyrics.length === 0" class="lyrics-content" style="white-space: pre-wrap; font-family: monospace; line-height: 1.6;">{{
+            currentLyrics
+            }}</div>
+            <div *ngIf="analyzedLyrics.length > 0" class="lyrics-content" style="font-family: monospace; line-height: 1.6;">
+              <div *ngFor="let item of analyzedLyrics" [style.background-color]="item.color" style="padding: 2px; margin-bottom: 2px;">{{
+                item.line
+              }}</div>
+            </div>
+          </div>
+          <div class="modal-footer d-flex justify-content-end">
+            <button *ngIf="currentLyricsSong && analyzedLyrics.length === 0" class="btn btn-primary" (click)="analyzeSentiments()" [disabled]="isLoadingLyrics">
+              <span *ngIf="!isLoadingLyrics">Analizeaza sentimentele</span>
+              <span *ngIf="isLoadingLyrics">
+                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                Analizând...
+              </span>
+            </button>
+            <button *ngIf="analyzedLyrics.length > 0" class="btn btn-secondary" (click)="analyzedLyrics = []; lyricsError = ''">Reset</button>
+            <button type="button" class="btn btn-secondary" (click)="closeLyricsModal()">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Modal Backdrop -->
+    <div class="modal-backdrop fade" [class.show]="showLyricsModal" [style.display]="showLyricsModal ? 'block' : 'none'"></div>
+  </div>
+</div>
